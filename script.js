@@ -399,6 +399,15 @@ const onScroll = () => header.classList.toggle('gone', after.getBoundingClientRe
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
+// App bar (phones): highlight the tab for the section on screen
+const appTabs = [...$$('.appbar a[href^="#"]')];
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) appTabs.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + ({ hero: 'main', sector: 'solve', languages: 'solve' }[e.target.id] || e.target.id)));
+}), { rootMargin: '-45% 0px -50% 0px' });
+$('.hero').id = 'hero';
+['hero', 'solve', 'sector', 'languages', 'why', 'meet'].forEach(id => spy.observe(document.getElementById(id)));
+appTabs[0].setAttribute('aria-current', '');
+
 // Mobile menu
 $('.burger').addEventListener('click', e => {
   const open = $('.nav').classList.toggle('open');
