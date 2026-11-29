@@ -91,7 +91,7 @@ section{position:relative;padding-block:var(--sec)}
 .burger i{display:block;width:18px;height:2px;margin:4px auto;background:#fff}
 .menu{display:none}
 
-.hero-copy{position:relative;z-index:3;display:grid;justify-items:center;text-align:center;padding:21vh var(--gut) 0;transform:translate(calc(var(--mx) * -14px),calc(var(--my) * -8px))}
+.hero-copy{position:relative;z-index:3;display:grid;justify-items:center;text-align:center;padding:21vh var(--gut) 0;will-change:transform,opacity}
 .hero h1{font-size:var(--t-hero);line-height:1.04}
 .hero h1 .ln{display:block;overflow:hidden;padding:.08em .15em .16em;margin:-.08em -.15em -.16em;white-space:nowrap}
 .w{display:inline-block;opacity:0;transform:translateY(70%) scale(1.12);transform-origin:50% 100%;filter:blur(10px);transition:opacity .9s,transform 1.1s cubic-bezier(.2,.7,.2,1),filter .9s;transition-delay:calc(var(--i) * 80ms)}
@@ -344,6 +344,40 @@ footer{padding:var(--s8) 0 var(--s4);border-top:1px solid var(--line)}
 .badges span{padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-size:var(--t-cap);color:#ffffffb3}
 .legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s6);font-size:var(--t-cap);color:var(--muted)}
 
+/* ===== small interactions across sections ===== */
+.kin span{transition:filter .4s}
+.kin span:hover{filter:brightness(1.35) drop-shadow(0 0 24px #a7a1f488)}
+.orb{translate:calc(var(--mx) * 70px) calc(var(--my) * 50px)}
+.rings{translate:calc(var(--mx) * 60px) calc(var(--my) * 60px)}
+.layers li{cursor:default;transition:padding .3s,color .3s}
+.layers li:hover{padding-left:12px}
+.layers li:hover b{color:var(--c)}
+.cube i{transition:border-color .4s,box-shadow .4s}
+.own:has(.layers li:hover) .cube:not(.inner) i{border-color:var(--hc,#c9c4ff);box-shadow:0 0 30px var(--hc) inset,0 0 20px var(--hc)}
+.own:has(.layers li:nth-child(1):hover){--hc:#a7a1f4}.own:has(.layers li:nth-child(2):hover){--hc:#fe914b}
+.own:has(.layers li:nth-child(3):hover){--hc:#a2ebfc}.own:has(.layers li:nth-child(4):hover){--hc:#ffd3b7}
+.stage-cta{display:flex;justify-content:center;margin-top:var(--s6)}
+
+/* ===== voices: play real demo clips ===== */
+.voices{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
+.voice:first-child{grid-column:span 2}
+@media (max-width:980px){.voices{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.voices{grid-template-columns:1fr}.voice:first-child{grid-column:auto}}
+.voice{position:relative;display:grid;grid-template-columns:56px 1fr;align-items:center;gap:var(--s2);padding:var(--s3);border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,#ffffff0a,#ffffff03);text-align:left;overflow:hidden;transition:border-color .3s,transform .3s,background .3s}
+.voice:hover{border-color:#a7a1f455;transform:translateY(-2px)}
+.voice::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--x) var(--y),#fe914b1f,#0000 70%)}
+.voice .pb{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--peach),var(--org) 55%,var(--lav));box-shadow:0 0 30px #fe914b44;color:#fff;font-size:18px}
+.voice .pb svg{width:20px;height:20px;fill:#fff}
+.voice b{display:block;font-weight:500}
+.voice small{display:block;font-size:var(--t-small);color:var(--muted)}
+.voice .bars{grid-column:1 / -1;display:flex;align-items:center;gap:3px;height:32px}
+.voice .bars i{flex:1;height:calc(var(--h) * 1%);min-height:3px;border-radius:2px;background:#ffffff26;transition:background .2s}
+.voice .bars i.done{background:linear-gradient(var(--peach),var(--lav))}
+.voice.playing{border-color:var(--lav2);background:linear-gradient(160deg,#a7a1f41f,#fe914b0d)}
+.voice.playing .bars i{animation:vb .9s ease-in-out infinite alternate;animation-delay:calc(var(--n) * -73ms)}
+@keyframes vb{to{transform:scaleY(.45)}}
+.vnote{text-align:center;margin-top:var(--s3)}
+
 /* ===== logo wall: dim logos, full brightness under the pointer ===== */
 .logowall{padding-top:0}
 .marq{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#0000,#000 10%,#000 90%,#0000);mask-image:linear-gradient(90deg,#0000,#000 10%,#000 90%,#0000)}
@@ -379,11 +413,14 @@ footer{padding:var(--s8) 0 var(--s4);border-top:1px solid var(--line)}
 .story-card.big{grid-row:span 2;min-height:520px}
 .story-card .figure{position:absolute;top:var(--s3);left:var(--s3);font:300 96px/1 Archivo,sans-serif;font-stretch:118%;color:transparent;-webkit-text-stroke:1.5px var(--lav2);z-index:-1}
 .outlets{margin-top:var(--s8)}
-.outlets ul{display:flex;gap:var(--s6);width:max-content;animation:marquee 45s linear infinite;align-items:center}
-.outlets li{width:auto;height:auto;border:0;background:none;font:500 22px/1 Archivo,sans-serif;font-stretch:105%;letter-spacing:-.02em;color:#ffffff66;white-space:nowrap;transition:color .3s}
-.outlets li:hover{color:#fff}
-.outlets li:nth-child(3n){font-family:Georgia,serif;font-stretch:100%;font-style:italic}
-.outlets li:nth-child(4n){font-family:Inter,sans-serif;font-weight:700;text-transform:uppercase;font-size:17px;letter-spacing:.06em}
+.outlets ul{display:flex;gap:12px;width:max-content;animation:marquee 45s linear infinite;align-items:center}
+/* outlet logos keep their own colours on a cream chip, greyed until pointed at */
+.outlets li{width:176px;height:72px;border:0;border-radius:14px;background:var(--cream);opacity:.78;transition:opacity .3s,transform .3s}
+.outlets li:hover{opacity:1;transform:translateY(-3px)}
+.outlets img{width:auto;max-width:128px;max-height:38px;object-fit:contain;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply;opacity:1;transition:filter .3s}
+.outlets li:hover img,.outlets li.lit img{filter:none}
+.outlets li.dark{background:#1b2236}
+.outlets li.dark img{mix-blend-mode:normal}
 .news .ctas{margin-top:var(--s6)}
 
 /* ===== responsive ===== */
@@ -405,6 +442,29 @@ footer{padding:var(--s8) 0 var(--s4);border-top:1px solid var(--line)}
   .news-grid{grid-template-columns:1fr 1fr}
   .story-card.big{grid-column:1 / -1;grid-row:auto;min-height:380px}
 }
+/* phones and touch: scroll takes the place of the pointer */
+@media (max-width:759px),(pointer:coarse){
+  .spot.lit .reveal-layer{opacity:1}
+  .tier{position:relative;top:auto;transition:filter .5s,transform .5s}
+  .tier:not(.lit){filter:brightness(.55) saturate(.55);transform:scale(.97)}
+  .tier.lit::before,.cell.lit::before,.quote.lit::before,.voice.lit::before,.seal.lit::before{opacity:1}
+  .tier.lit::before{opacity:.5}
+  .outlets li{opacity:.9}
+}
+@media (max-width:759px){
+  /* story: one chapter at a time over the grid floor, pins rising below */
+  .story-track{height:360vh}
+  .story-stick{display:block}
+  .story-copy{position:absolute;top:calc(var(--s12) + 8px);left:0;right:0;display:block;max-width:none;padding:0 var(--gut)}
+  .story-copy h2{margin-bottom:var(--s3)}
+  .story-copy p{display:none;color:#fff}
+  .story-copy p.on{display:block;animation:chapter .6s cubic-bezier(.2,.7,.2,1)}
+  .story-copy p.on b{display:block;margin-bottom:6px;font:400 var(--t-h3)/1.1 Archivo,sans-serif;font-stretch:110%}
+  .floor{position:absolute;inset:auto 0 0 0;height:50%;opacity:1;z-index:0}
+  .pin span{font-size:var(--t-cap)}
+  .bignum{opacity:.6}
+}
+@keyframes chapter{from{opacity:0;transform:translateY(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @media (max-width:640px){
   .news-grid{grid-template-columns:1fr}
   .story-card{min-height:260px}
@@ -465,7 +525,7 @@ footer{padding:var(--s8) 0 var(--s4);border-top:1px solid var(--line)}
   <div class="hero-copy" id="heroCopy">
     <h1 id="h1" data-lines="Voice AI agents that|sell, serve, and collect">Voice AI agents that sell, serve, and collect</h1>
     <ul class="facts fade" style="--dl:1.1s"><li>Own speech and language models</li><li>40+ languages</li><li>Cloud, on-premise or air-gapped</li><li>250+ enterprises</li></ul>
-    <div class="ctas fade" style="--dl:1.3s"><a class="btn main" href="https://www.gnani.ai/book-demo">Book a demo <i>→</i></a><a class="btn ghost" href="#how">See how it works</a></div>
+    <div class="ctas fade" style="--dl:1.3s"><a class="btn main" href="https://www.gnani.ai/book-demo">Book a demo <i>→</i></a><a class="btn ghost" href="#voices">Hear our agents</a></div>
   </div>
   <div class="hero-foot fade" id="heroFoot" style="--dl:1.5s">
     <div class="soc"><span>Follow us</span><a href="https://www.linkedin.com/company/gnani-ai/" aria-label="LinkedIn">in</a><a href="https://x.com/GnaniAi" aria-label="X">𝕏</a><a href="https://www.youtube.com/@GnaniAI" aria-label="YouTube">▶</a></div>
@@ -517,10 +577,10 @@ footer{padding:var(--s8) 0 var(--s4);border-top:1px solid var(--line)}
       <h3 class="rv" style="--dl:.1s">We own every layer, so you own your AI</h3>
       <p class="rv" style="--dl:.2s">Most enterprises rent their AI. We spent a decade building ours: speech, language and voice models trained in-house, and the agents that run on them. No request goes to an outside model API.</p>
       <ul class="layers rv" style="--dl:.3s">
-        <li><b>Frontier-grade models</b><span>Evon, Prisma, Timbre, Warp</span></li>
-        <li><b>Purpose-built intelligence</b><span>Tuned for your industry</span></li>
-        <li><b>Enterprise agent platform</b><span>1,000+ ready workflows</span></li>
-        <li><b>Secure custom deployment</b><span>Cloud, on-premise, air-gapped</span></li>
+        <li style="--c:#a7a1f4"><b>Frontier-grade models</b><span>Evon, Prisma, Timbre, Warp</span></li>
+        <li style="--c:#fe914b"><b>Purpose-built intelligence</b><span>Tuned for your industry</span></li>
+        <li style="--c:#a2ebfc"><b>Enterprise agent platform</b><span>1,000+ ready workflows</span></li>
+        <li style="--c:#ffd3b7"><b>Secure custom deployment</b><span>Cloud, on-premise, air-gapped</span></li>
       </ul>
     </div>
   </div>
@@ -579,6 +639,15 @@ footer{padding:var(--s8) 0 var(--s4);border-top:1px solid var(--line)}
   </div>
 </section>
 
+<!-- 6b VOICES: real demo clips from gnani.ai/text-to-speech-api -->
+<section id="voices">
+  <div class="wrap">
+    <div class="head"><h2 class="split">Hear our <span class="hl">agents</span></h2><p class="lead rv">Real demo calls from our own voice models. Tap one to listen.</p></div>
+    <div class="voices" id="voiceList"></div>
+    <p class="small vnote rv">Clips from gnani.ai, generated with Gnani Timbre.</p>
+  </div>
+</section>
+
 <!-- 7 MODELS -->
 <section id="models">
   <div class="wrap">
@@ -586,6 +655,7 @@ footer{padding:var(--s8) 0 var(--s4);border-top:1px solid var(--line)}
     <div class="tabs rv" role="tablist" id="mtabs"><button role="tab" aria-selected="true">Evon · language</button><button role="tab" aria-selected="false">Prisma · speech to text</button></div>
     <div class="mtable glass rv" id="mtable"></div>
     <p class="small mnote" id="mnote"></p>
+    <div class="ctas rv"><a class="btn main" href="https://www.gnani.ai/models">Explore our models <i>→</i></a><a class="btn ghost" href="https://www.gnani.ai/resources/research">Read the research</a></div>
   </div>
 </section>
 
@@ -623,6 +693,7 @@ footer{padding:var(--s8) 0 var(--s4);border-top:1px solid var(--line)}
       <div class="cell spot rv" style="--dl:.1s"><div class="art"><div class="modes" aria-hidden="true"><span style="--dl:0s">Gnani cloud</span><span style="--dl:2s">Private cloud</span><span style="--dl:4s">On-premise</span><span style="--dl:6s">Air-gapped</span></div></div>
         <h3>Runs where your data lives</h3><p>SOC 2 Type II and ISO 27001 certified. Built for GDPR, HIPAA and DPDP.</p></div>
     </div>
+    <div class="ctas rv"><a class="btn main" href="https://app.gnani.ai/voice">Start building <i>→</i></a><a class="btn ghost" href="#voices">Hear our agents</a></div>
   </div>
 </section>
 
@@ -722,6 +793,7 @@ footer{padding:var(--s8) 0 var(--s4);border-top:1px solid var(--line)}
     <details class="rv"><summary>Which languages does Gnani AI support?</summary><p>40+ languages, including code-mixed speech where callers switch languages mid-sentence. The speech models are trained on 14M+ hours of real telephony audio, so they work on noisy 8 kHz calls.</p></details>
     <details class="rv"><summary>Can Gnani AI run on our own infrastructure?</summary><p>Yes. Run it in Gnani cloud, your private cloud, on-premise in your data centre, or fully air-gapped. In every mode, no request goes to an outside model API.</p></details>
     <details class="rv"><summary>How does Gnani AI keep data secure?</summary><p>SOC 2 Type II and ISO 27001 certified, PCI DSS compliant, and built for GDPR, HIPAA, DPDP and regional data residency. TLS 1.2+ in transit, AES-256 at rest, live PII redaction, role-based access and a full audit trail.</p></details>
+    <div class="ctas rv"><a class="btn main" href="https://www.gnani.ai/book-demo">Ask us anything <i>→</i></a></div>
   </div>
 </section>
 
@@ -779,7 +851,7 @@ function split(el, tints) {
   }
   el.querySelectorAll('.w').forEach((w, i) => { w.style.setProperty('--i', i); if (tints) w.style.setProperty('--c', tints[i] || '#ffd3b7'); });
 }
-const h1 = $('#h1');
+const h1 = $('#h1'), heroCopy = $('#heroCopy');
 split(h1, ['#ffffff', '#ffffff', '#ffffff', '#f1efff', '#e2deff', '#d6d2ff', '#ffe5d4', '#ffd3b7']);
 console.assert(h1.querySelectorAll('.ln').length === 2 && h1.querySelectorAll('.w').length === 8, 'hero is two lines, eight words');
 $$('.split').forEach(el => split(el));
@@ -809,7 +881,9 @@ const items = [
   ['ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 58, 90, 18, .5], ['હેલો', 36, 91, 20, .7], ['Hi', 91, 30, 24, 1.2, 'tile'], ['EMI', 4, 30, 18, .9, 'tile'], ['14M+', 89, 88, 18, .6], ['30B', 30, 12, 18, .5, 'tile']
 ];
 const t0 = performance.now();
-const syms = items.map(([t, x, y, s, z, k], i) => {
+// phones: keep symbols above and below the copy so nothing sits on the words or buttons
+const narrow = innerWidth < 640;
+const syms = (narrow ? items.filter(it => it[2] <= 15 || it[2] >= 88) : items).map(([t, x, y, s, z, k], i) => {
   const el = document.createElement('div');
   el.className = 'sym';
   el.innerHTML = `<span class="${k || ''}" style="font-size:${s}px;--d:${6 + (i % 5)}s;--r:${(i % 2 ? 1 : -1) * (4 + i % 5)}deg">${k === 'dia' ? `<b>${t.replace('<', '&lt;')}</b>` : t.replace('<', '&lt;')}</span>`;
@@ -826,12 +900,18 @@ function frame(now) {
   pmx += (tmx - pmx) * .08; pmy += (tmy - pmy) * .08;
   root.style.setProperty('--mx', pmx.toFixed(3)); root.style.setProperty('--my', pmy.toFixed(3));
   const W = field.clientWidth, H = field.clientHeight, cx = W / 2, cy = H * .4;
+  // scrolling out of the hero: the copy sinks back and blurs, the symbols rush past toward the viewer
+  const hp = still ? 0 : Math.min(1, Math.max(0, scrollY / (H * .9)));
+  heroCopy.style.transform = `translate3d(${(-pmx * 14).toFixed(1)}px,${(hp * H * .18 - pmy * 8).toFixed(1)}px,0) scale(${(1 - hp * .14).toFixed(3)})`;
+  heroCopy.style.opacity = (1 - hp * 1.25).toFixed(3);
+  heroCopy.style.filter = hp > .01 ? `blur(${(hp * 8).toFixed(1)}px)` : '';
   if (scrollY < H) {
     syms.forEach(s => {
       const p = still ? 1 : ease(Math.max(0, Math.min(1, (now - s.born) / 1600)));
-      const x = cx + (s.x / 100 * W - cx) * p - pmx * 90 * s.z, y = cy + (s.y / 100 * H - cy) * p - pmy * 60 * s.z;
-      s.el.style.transform = `translate(${x}px,${y}px) scale(${.25 + .75 * p})`;
-      s.el.style.opacity = p * (.45 + s.z * .35);
+      const spread = p * (1 + hp * 1.1);
+      const x = cx + (s.x / 100 * W - cx) * spread - pmx * 90 * s.z, y = cy + (s.y / 100 * H - cy) * spread - pmy * 60 * s.z;
+      s.el.style.transform = `translate(${x}px,${y}px) scale(${(.25 + .75 * p) * (1 + hp * s.z * 1.4)})`;
+      s.el.style.opacity = p * (.45 + s.z * .35) * (1 - hp * .6);
       s.el.style.filter = `blur(${((1 - p) * 6).toFixed(1)}px)`;
     });
     if (!still && now - lastEmit > 600) {
@@ -848,7 +928,7 @@ function frame(now) {
     if (t >= 1) { e.el.remove(); emitted.splice(i, 1); continue; }
     const r = ease(t) * e.dist, x = cx + Math.cos(e.a) * r * W - pmx * 50, y = cy + Math.sin(e.a) * r * H * .9 - pmy * 36;
     e.el.style.transform = `translate(${x}px,${y}px) scale(${(.2 + t * 1.3).toFixed(2)})`;
-    e.el.style.opacity = (Math.sin(Math.PI * t) * .7).toFixed(2);
+    e.el.style.opacity = (Math.sin(Math.PI * t) * (narrow ? .45 : .7)).toFixed(2);
     e.el.style.filter = `blur(${Math.max(0, 3 - t * 6).toFixed(1)}px)`;
   }
   requestAnimationFrame(frame);
@@ -900,8 +980,12 @@ const logoRow = (id, list) => {
   $(id).innerHTML = li + (still ? '' : li.replace(/<li>/g, '<li aria-hidden="true">'));
 };
 logoRow('#logos', LOGOS); logoRow('#partners', PARTNERS);
-const OUTLETS = ['CNBC-TV18', 'Business Standard', 'Business Today', 'Deccan Herald', 'ThePrint', 'Outlook Business', 'Inc42', 'Analytics India Magazine', 'Entrepreneur India', 'exchange4media', 'News On AIR', 'The Pioneer'];
-const out = OUTLETS.map(o => `<li>${o}</li>`).join('');
+// outlet logos: Wikimedia (Wikipedia infobox files), Inc42 and Outlook Business from their own sites, 30 Nov 2026
+const OUTLETS = [['cnbc-tv18.svg', 'CNBC-TV18'], ['business-standard.svg', 'Business Standard'], ['business-today.png', 'Business Today'], ['deccan-herald.svg', 'Deccan Herald'],
+  ['theprint.png', 'ThePrint'], ['outlook-business.webp', 'Outlook Business'], ['inc42.svg', 'Inc42'], ['analytics-india-magazine.png', 'Analytics India Magazine'],
+  ['entrepreneur.svg', 'Entrepreneur India'], ['exchange4media.png', 'exchange4media'], ['all-india-radio.png', 'News On AIR'], ['the-pioneer.png', 'The Pioneer']];
+const LIGHT_LOGO = ['inc42.svg']; // white artwork, needs a dark chip
+const out = OUTLETS.map(([f, n]) => `<li${LIGHT_LOGO.includes(f) ? ' class="dark"' : ''}><img src="press/${f}" alt="${n}" loading="lazy"></li>`).join('');
 $('#outlets').innerHTML = out + out.replace(/<li>/g, '<li aria-hidden="true">');
 console.assert($$('#logos li:not([aria-hidden])').length === 13 && $$('#partners li:not([aria-hidden])').length === 7, 'logo rows');
 
@@ -913,6 +997,40 @@ $$('.lottie').forEach(el => {
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { anim.goToAndPlay(0, true); o.disconnect(); } }), { threshold: .5 }).observe(el);
   el.closest('.seal').addEventListener('pointerenter', () => anim.goToAndPlay(0, true));
 });
+
+// ---------- voices: one clip plays at a time; bars fill with progress ----------
+const CDN = 'https://cdn.prod.website-files.com/6848bfb15c1067d1b767ceb1/';
+const VOICES = [
+  ['6a2f7d5141f6b5a591fd5045_Hindi%20Collections%20Reminder.mp3', 'Collections reminder', 'Hindi · Banking'],
+  ['6a2f7d51278a501dda42a2d5_Tamil%20Banking%20IVR.mp3', 'Banking helpline', 'Tamil · Banking'],
+  ['6a2f7d514695e50bce526642_Hindi%20Loan%20Services.mp3', 'Loan services', 'Hindi · Lending'],
+  ['6a2f7d514482336ec6cc1d01_Telugu%20Telecom%20IVR.mp3', 'Telecom helpline', 'Telugu · Telecom'],
+  ['6a2f7d5177bd8c93f632e64f_Marathi%20Loan%20Reminder.mp3', 'Loan reminder', 'Marathi · Lending'],
+  ['6a2f7d51588a87e9b1c56dd1_Bengali%20Healthcare%20Reminder.mp3', 'Appointment reminder', 'Bengali · Healthcare'],
+  ['6a2f7d512acaf10d9765eabc_Gujarati%20Payment%20Alert.mp3', 'Payment alert', 'Gujarati · Payments']
+];
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+const bars = seed => Array.from({ length: 36 }, (_, i) => `<i style="--h:${(22 + Math.abs(Math.sin(seed * 7 + i * .9) * 60 + Math.sin(i * 2.3) * 18)).toFixed(0)};--n:${i}"></i>`).join('');
+$('#voiceList').innerHTML = VOICES.map(([f, t, s], i) => `<button class="voice spot rv" style="--dl:${i * .05}s" data-src="${CDN + f}" aria-label="Play ${t}, ${s}"><span class="pb">${PLAY}</span><span><b>${t}</b><small>${s}</small></span><span class="bars" aria-hidden="true">${bars(i + 1)}</span></button>`).join('');
+$$('#voiceList .rv').forEach(el => io.observe(el));
+const player = new Audio(); player.preload = 'none';
+let current = null;
+function setPlaying(btn, on) { btn.classList.toggle('playing', on); btn.querySelector('.pb').innerHTML = on ? PAUSE : PLAY; btn.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + btn.querySelector('b').textContent); }
+$$('.voice').forEach(btn => btn.addEventListener('click', () => {
+  if (current === btn && !player.paused) { player.pause(); return; }
+  if (current && current !== btn) { setPlaying(current, false); current.querySelectorAll('.bars i').forEach(i => i.classList.remove('done')); }
+  if (current !== btn) { player.src = btn.dataset.src; current = btn; }
+  player.play().catch(() => setPlaying(btn, false));
+}));
+player.addEventListener('play', () => current && setPlaying(current, true));
+player.addEventListener('pause', () => current && setPlaying(current, false));
+player.addEventListener('ended', () => { if (current) { setPlaying(current, false); current.querySelectorAll('.bars i').forEach(i => i.classList.remove('done')); } });
+player.addEventListener('timeupdate', () => {
+  if (!current || !player.duration) return;
+  const k = Math.round(player.currentTime / player.duration * 36);
+  current.querySelectorAll('.bars i').forEach((b, i) => b.classList.toggle('done', i < k));
+});
+console.assert($$('.voice').length === 7, 'seven voice demos');
 
 // ---------- ticker ----------
 const hello = [['नमस्ते', 'Hindi'], ['வணக்கம்', 'Tamil'], ['ನಮಸ್ಕಾರ', 'Kannada'], ['నమస్తే', 'Telugu'], ['নমস্কার', 'Bengali'], ['નમસ્તે', 'Gujarati'], ['നമസ്കാരം', 'Malayalam'], ['ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 'Punjabi'], ['नमस्कार', 'Marathi'], ['ନମସ୍କାର', 'Odia'], ['Hello', 'English'], ['Hola', 'Spanish'], ['مرحبا', 'Arabic'], ['Halo', 'Indonesian']];
@@ -990,6 +1108,26 @@ function onScroll() {
   const n = Math.max(1, Math.min(paras.length, Math.ceil(prog(storyTrack) * paras.length)));
   paras.forEach((p, i) => p.classList.toggle('on', i === n - 1));
   pins.forEach((p, i) => p.classList.toggle('on', i < n));
+  if (touchMode()) scrollAsPointer();
+}
+
+// ---------- phones and touch screens: the scroll does what the mouse does on desktop ----------
+const touchMode = () => coarse || innerWidth < 760;
+function scrollAsPointer() {
+  const vh = innerHeight, mid = vh / 2;
+  // gentle sway so every depth layer (shafts, cube, orbs, rings, stars, ribbons) keeps moving
+  tmx = Math.sin(scrollY / 520) * .45; tmy = Math.cos(scrollY / 760) * .3;
+  $$('.spot').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > vh) { el.classList.remove('lit'); return; }
+    // the light sweeps across each card as it passes the middle of the screen
+    el.style.setProperty('--x', (r.width * (.5 + .38 * Math.sin((r.top - mid) / 160))).toFixed(0) + 'px');
+    el.style.setProperty('--y', (mid - r.top).toFixed(0) + 'px');
+    el.classList.toggle('lit', Math.abs(r.top + r.height / 2 - mid) < Math.max(r.height / 2, vh * .2));
+  });
+  $$('.cell').forEach(c => { const r = c.getBoundingClientRect(); c.style.setProperty('--rx', Math.max(-10, Math.min(10, (r.top + r.height / 2 - mid) / vh * -16)).toFixed(1) + 'deg'); });
+  const cr = cross.getBoundingClientRect(), cp = Math.min(1, Math.max(0, (vh - cr.top) / (vh + cr.height)));
+  tcx = 50 + 34 * Math.sin(cp * Math.PI * 2); tcy = 15 + cp * 70;
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 addEventListener('resize', onScroll);
