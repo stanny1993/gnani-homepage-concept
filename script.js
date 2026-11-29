@@ -284,6 +284,7 @@ const seen = new IntersectionObserver(entries => entries.forEach(e => {
   el.classList.add('in');
   setTimeout(() => { el.style.transitionDelay = ''; }, 1600); // so hover effects are not delayed later
   if (el.classList.contains('band')) $$('.band dd').forEach(countUp);
+  if (el.classList.contains('tile')) el.querySelectorAll('.fig').forEach(f => { if (/\d{2,}/.test(f.textContent)) countUp(f); });
   const q = el.querySelector(':scope > q[data-text]');
   if (q) setTimeout(() => speak(q), 500);
   seen.unobserve(el);
