@@ -43,7 +43,7 @@ row('#partners', true);
 // Signature: a field of letters from many scripts, with a voice wave passing through it
 const GLYPHS = ['अ', 'क', 'ग', 'त', 'न', 'म', 'ह', 'ಕ', 'ನ', 'ಡ', 'ಗ', 'ಮ', 'த', 'ம', 'ழ', 'க', 'ந', 'త', 'ల', 'గ', 'అ', 'ব', 'ল', 'ক', 'অ',
   'ગ', 'જ', 'ર', 'ત', 'മ', 'ല', 'യ', 'അ', 'ਪ', 'ਜ', 'ਬ', 'ଓ', 'ଡ', 'A', 'a', 'G', 'n', 'e', 'R', 'ñ', 'é'];
-const SPECTRUM = [[63, 159, 214], [124, 99, 217], [251, 154, 107]]; // blue, violet, orange
+const SPECTRUM = [[88, 134, 255], [150, 178, 255], [214, 226, 255]]; // cool blue to ice
 const tint = k => {
   const i = Math.min(Math.floor(k * 2), 1), f = k * 2 - i, c = SPECTRUM[i], e = SPECTRUM[i + 1];
   return `rgb(${c.map((v, n) => Math.round(v + (e[n] - v) * f)).join(',')})`;
@@ -79,7 +79,7 @@ function glyphField(cv) {
       k.fillText(glyph(c, r), x, y);
     }
     const g = k.createLinearGradient(0, 0, w, 0); // blue to violet to orange, across the page
-    g.addColorStop(0.3, '#7cc8f5'); g.addColorStop(0.62, '#c3b8ff'); g.addColorStop(1, '#ffc09a');
+    g.addColorStop(0.3, '#7fa6ff'); g.addColorStop(0.62, '#e6edff'); g.addColorStop(1, '#a9c3ff');
     k.globalAlpha = 1; k.globalCompositeOperation = 'source-in'; k.fillStyle = g; k.fillRect(0, 0, w, h);
     return o;
   }
@@ -137,7 +137,16 @@ function glyphField(cv) {
   if (!still) requestAnimationFrame(frame);
 }
 $$('canvas.glyphs').forEach(glyphField);
-$('#badges').innerHTML = ['SOC 2 Type II certified', 'ISO 27001 certified', 'PCI DSS compliant'].map(b => `<li>${b}</li>`).join('');
+// Certification badges: the original animations from gnani.ai, played with lottie-web.
+// The share page embeds their data as window.GNANI_LOTTIE; elsewhere they load from assets/.
+$$('.lottie').forEach(el => {
+  if (!window.lottie) return;
+  const f = decodeURIComponent(el.dataset.lottie).replace(/[^A-Za-z0-9._-]/g, '_');
+  const data = (window.GNANI_LOTTIE || {})[f];
+  const anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: false, ...(data ? { animationData: data } : { path: 'assets/' + f }) });
+  if (still) anim.addEventListener('DOMLoaded', () => anim.goToAndStop(anim.totalFrames - 1, true));
+  else new IntersectionObserver(es => es.forEach(e => (e.isIntersecting && !paused ? anim.play() : anim.pause()))).observe(el);
+});
 
 // Hero: photos cross-fade, and the chat card plays the insurance renewal call from gnani.ai
 const lines = [
@@ -315,13 +324,6 @@ const JOBS = [
     result: 'Welcome call complete · Called at 11:30 AM',
     langs: { English: ['Hi Faisal, congratulations, your personal loan was disbursed this morning. Can I take two minutes to go over the key terms?', 'Your EMI of ₹6,180 is due on the 5th of every month. Do you confirm these terms?', 'Yes, I confirm.', "Thank you. One document is still pending, so I've sent the upload link on WhatsApp, and the app is ready for you to log in."] } }
 ];
-// [rule, what it does, log line when on, log line when off]
-const LAB_RULES = [
-  ['Say it is an AI', 'The agent tells every caller it is an AI assistant when the call opens.', 'Caller told it is an AI assistant', 'Caller was not told it is an AI'],
-  ['PII redaction', 'National IDs, tax IDs, and card numbers masked live in transcripts and logs.', 'PII masked in transcript and logs', 'Transcript saved unmasked'],
-  ['Human handoff', 'Escalate to a human agent when confidence drops below 0.7 or the customer asks.', 'Human handoff ready, not needed', 'No human handoff set'],
-  ['Audit trail', 'Every interaction leaves a full audit trail.', 'Logged to the audit trail', 'Call not logged']
-];
 // Language section: the same collections call, heard in each language
 tabs($('#tongue-tabs'), Object.keys(JOBS[0].langs), i => {
   const job = JOBS[0], lang = Object.keys(job.langs)[i];
@@ -332,57 +334,52 @@ tabs($('#tongue-tabs'), Object.keys(JOBS[0].langs), i => {
   }).join('');
 });
 
-const labState = { job: 0, lang: 'Hinglish', rules: [true, true, true, true] };
+// Agent stage: one call plays out; each system update appears right after the line that caused it
+const SYSTEM = t => /WhatsApp/.test(t) ? 'WhatsApp' : /SMS/.test(t) ? 'SMS' : /UPI|Paid|Premium/.test(t) ? 'Payments' : /CRM/.test(t) ? 'CRM' : /LMS/.test(t) ? 'LMS' : /Ticket/.test(t) ? 'Helpdesk' : 'Agent';
+const labState = { job: 0, lang: 'Hinglish' };
 let labRun = 0;
 function lab(animate) {
-  const run = ++labRun, job = JOBS[labState.job], lines = job.langs[labState.lang];
-  const call = $('#lab-call'), acts = $('#lab-actions');
+  const run = ++labRun, job = JOBS[labState.job], lines = job.langs[labState.lang], n = lines.length, A = job.actions.length;
+  const call = $('#lab-call'), acts = $('#lab-actions'), guards = [...$$('#lab-guards li')];
   $('#lab-title').textContent = job.title;
-  $('#lab-publish').textContent = 'Publish agent';
   call.innerHTML = acts.innerHTML = $('#lab-result').textContent = '';
-  const log = (text, ok) => acts.insertAdjacentHTML('beforeend', `<li class="${ok ? 'ok' : 'warn'}">${text}</li>`);
-  const steps = [];
-  if (labState.rules[0]) steps.push(() => call.insertAdjacentHTML('beforeend', '<p class="note">The agent tells the caller it is an AI assistant.</p>'));
-  lines.forEach((line, i) => steps.push(() => {
-    const agent = job.who[i] === 'Agent', en = labState.lang !== 'English' && job.langs.English[i];
-    call.insertAdjacentHTML('beforeend', `<div class="turn ${agent ? 'agent' : ''}"><p>${agent ? WAVE : ''}${line}</p>${en ? `<em>${en}</em>` : ''}<small>${job.who[i]}</small></div>`);
-    call.scrollTop = call.scrollHeight;
-  }));
-  job.actions.forEach(act => steps.push(() => log(act, true)));
-  LAB_RULES.forEach((r, i) => steps.push(() => log(labState.rules[i] ? r[2] : r[3], labState.rules[i])));
+  $('#lab-outcome').classList.remove('done');
+  guards.forEach(g => g.classList.remove('on'));
+  const steps = [() => { call.insertAdjacentHTML('beforeend', '<p class="note">The agent tells the caller it is an AI assistant.</p>'); guards[0].classList.add('on'); guards[2].classList.add('on'); }];
+  lines.forEach((line, i) => {
+    steps.push(() => {
+      const agent = job.who[i] === 'Agent', en = labState.lang !== 'English' && job.langs.English[i];
+      call.insertAdjacentHTML('beforeend', `<div class="turn ${agent ? 'agent' : ''}"><small>${job.who[i]}</small><p>${line}</p>${en ? `<em>${en}</em>` : ''}</div>`);
+      call.scrollTop = call.scrollHeight;
+      if (i === 1) guards[1].classList.add('on');
+    });
+    job.actions.slice(Math.floor(i * A / n), Math.floor((i + 1) * A / n)).forEach(act => steps.push(() =>
+      acts.insertAdjacentHTML('beforeend', `<li><span class="sys">${SYSTEM(act)}</span><b>${act}</b></li>`)));
+  });
   steps.push(() => {
-    const off = labState.rules.filter(x => !x).length;
-    $('#lab-result').textContent = job.result + (off ? ` · ${off} ${off > 1 ? 'warnings' : 'warning'}` : '');
+    guards[3].classList.add('on');
+    $('#lab-result').textContent = job.result;
+    $('#lab-outcome').classList.add('done');
     $('#lab-status').textContent = 'Call ended';
-    $('.phone').classList.remove('live');
+    $('.callcard').classList.remove('live-now');
   });
   if (!animate || still) return steps.forEach(f => f());
-  $('#lab-status').textContent = 'On call…';
-  $('.phone').classList.add('live');
-  steps.forEach((f, i) => setTimeout(() => { if (run === labRun) f(); }, 400 + i * 800));
+  $('#lab-status').textContent = 'Live call';
+  $('.callcard').classList.add('live-now');
+  steps.forEach((f, i) => setTimeout(() => { if (run === labRun) f(); }, 300 + i * 900));
 }
 function labLangs() {
   const names = Object.keys(JOBS[labState.job].langs);
   if (!names.includes(labState.lang)) labState.lang = names[0];
-  tabs($('#lab-langs'), names, i => { labState.lang = names[i]; lab(false); });
+  $('#lab-langs').hidden = names.length < 2;
+  tabs($('#lab-langs'), names, i => { labState.lang = names[i]; lab(labPlayed); });
   [...$('#lab-langs').children].forEach(b => b.setAttribute('aria-selected', b.textContent === labState.lang));
-  lab(false);
 }
-$('#lab-rules').innerHTML = LAB_RULES.map(([name, what], i) =>
-  `<li><div><b>${name}</b><p>${what}</p></div><button type="button" class="switch" aria-pressed="true" aria-label="${name}" data-rule="${i}"></button></li>`).join('');
-$$('#lab-rules .switch').forEach(sw => sw.addEventListener('click', () => {
-  const on = sw.getAttribute('aria-pressed') !== 'true';
-  sw.setAttribute('aria-pressed', on);
-  labState.rules[sw.dataset.rule] = on;
-  lab(false);
-}));
-tabs($('#lab-jobs'), JOBS.map(x => x.name), i => { labState.job = i; if ($('#lab-langs').children.length || i) labLangs(); });
-labLangs();
-$('#lab-run').addEventListener('click', () => {
-  lab(true);
-  if (innerWidth < 960) $('.phone').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-});
-$('#lab-publish').addEventListener('click', e => { e.currentTarget.textContent = 'Published (sample only)'; });
+let labPlayed = false;
+tabs($('#lab-jobs'), JOBS.map(x => x.name), i => { labState.job = i; labLangs(); lab(labPlayed); });
+// first play starts when the stage scrolls into view
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { labPlayed = true; lab(true); o.disconnect(); } }), { threshold: 0.35 }).observe($('.stage'));
+$('#lab-run').addEventListener('click', () => lab(true));
 
 // Pause button
 $('.pause').addEventListener('click', e => {
@@ -420,7 +417,7 @@ $$('.menu>li>button').forEach(b => b.addEventListener('click', () => b.parentEle
 if (location.search.includes('check')) {
   addEventListener('load', () => setTimeout(() => { // wait for layout to settle
     $$('a[href^="#"]:not([href="#"])').forEach(a => console.assert($(a.getAttribute('href')), 'missing anchor', a.getAttribute('href')));
-    console.assert($$('.marquee li:not([aria-hidden])').length === logos.length && $$('#partners li:not([aria-hidden])').length === partners.length && $('#badges').children.length === 3, 'logo and badge grids');
+    console.assert($$('.marquee li:not([aria-hidden])').length === logos.length && $$('#partners li:not([aria-hidden])').length === partners.length && $$('#badges .lottie').length === 4, 'logo and badge grids');
     console.assert(document.documentElement.scrollWidth <= document.documentElement.clientWidth, 'horizontal overflow');
     $('#sector-tabs').children[1].click();
     console.assert($('#sector-h').textContent.includes('policies') && $('#sector-path').children.length === 5, 'industry switch');
@@ -428,13 +425,10 @@ if (location.search.includes('check')) {
     $('#tongue-tabs').children[1].click();
     console.assert($('#tongue-tabs').children.length === 6 && $('#tongue-call').children.length === 3 && !$('#tongue-call em') && $('#tongue-ctx').textContent.includes('Overdue EMI'), 'language switch');
     $('#tongue-tabs').children[0].click();
-    $('#lab-jobs').children[1].click();
-    console.assert($('#lab-call .turn').textContent.includes('order') && $('#lab-actions').children.length === 8 && $('#lab-langs').children.length === 1, 'lab job switch');
-    $('#lab-rules .switch').click();
-    console.assert($$('#lab-actions .warn').length === 1 && !$('#lab-call .note') && $('#lab-result').textContent.includes('1 warning'), 'lab rule switch');
-    $('#lab-rules .switch').click();
+    labPlayed = false; $('#lab-jobs').children[1].click();
+    console.assert($('#lab-call .turn').textContent.includes('order') && $('#lab-actions').children.length === 4 && $('#lab-langs').hidden && $$('#lab-guards .on').length === 4, 'lab job switch');
     $('#lab-jobs').children[0].click();
-    console.assert($('#lab-langs').children.length === 6 && $$('#lab-call .turn').length === 3, 'lab languages');
+    console.assert(!$('#lab-langs').hidden && $('#lab-langs').children.length === 6 && $$('#lab-call .turn').length === 3 && $('#lab-result').textContent.includes('Promise'), 'lab languages');
     $$('img').forEach(i => { i.loading = 'eager'; i.decode().catch(() => console.error('image failed', i.src)); });
     console.log('check done');
   }, 1500));
